@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Общая шапка страницы.
  * $nav: 'main' — обычная навигация, 'auth' — упрощённая (окна входа и регистрации).
  */
-function page_header(string $title, string $nav = 'main'): void
+function page_header(string $title, string $nav = 'main', string $bodyClass = ''): void
 {
     $user = current_user();
     ?>
@@ -32,7 +32,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 </script>
 </head>
-<body>
+<body<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>>
 <?php
 // Фаза анимации фона считается от времени: при переходе между страницами
 // переливы продолжаются с того же места, а не начинаются заново.
@@ -49,7 +49,9 @@ $bgStyle = sprintf('--d1:-%.2fs;--d2:-%.2fs;--d3:-%.2fs', fmod($tm, 38), fmod($t
 <?php if ($user): ?>
     <nav class="links" aria-label="Основное меню">
         <a href="index.php">Главная</a>
-        <a href="dashboard.php">Личный кабинет</a>
+        <a href="dashboard.php"<?= $bodyClass === 'profile-page' ? ' aria-current="page"' : '' ?>>Личный кабинет</a>
+        <a href="offers.php"<?= $bodyClass === 'offers-page' ? ' aria-current="page"' : '' ?>>Предложения</a>
+        <a href="requests.php"<?= $bodyClass === 'requests-page' ? ' aria-current="page"' : '' ?>>Заявки</a>
     </nav>
 <?php endif; ?>
     <div class="acts">
@@ -86,8 +88,13 @@ function page_footer(): void
  */
 function theme_toggle(): string
 {
-    return '<a class="ib t-to-light" href="theme.php?set=light&amp;back=' . e(basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: 'index.php')) . '" aria-label="Включить светлую тему" title="Светлая тема">' . icon('sun') . '</a>'
-         . '<a class="ib t-to-dark" href="theme.php?set=dark&amp;back=' . e(basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: 'index.php')) . '" aria-label="Включить тёмную тему" title="Тёмная тема">' . icon('moon') . '</a>';
+    $page = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: 'index.php');
+    if ($page === 'dashboard.php' && ($_GET['edit'] ?? '') === '1') {
+        $page .= '?edit=1';
+    }
+    $back = rawurlencode($page);
+    return '<a class="ib t-to-light" href="theme.php?set=light&amp;back=' . $back . '" aria-label="Включить светлую тему" title="Светлая тема">' . icon('sun') . '</a>'
+         . '<a class="ib t-to-dark" href="theme.php?set=dark&amp;back=' . $back . '" aria-label="Включить тёмную тему" title="Тёмная тема">' . icon('moon') . '</a>';
 }
 
 /** Иконки полей (линейные, без заливки). */

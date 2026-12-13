@@ -34,7 +34,7 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
-function verify_csrf(?string $token): bool
+function verify_csrf(mixed $token): bool
 {
     return is_string($token)
         && isset($_SESSION['csrf'])
@@ -67,7 +67,7 @@ function current_user(): ?array
     if (!is_int($id)) {
         return $cache = null;
     }
-    $stmt = $pdo->prepare('SELECT id, name, email, created_at FROM users WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT id, name, email, bio, skills, created_at FROM users WHERE id = :id');
     $stmt->execute([':id' => $id]);
     $user = $stmt->fetch();
     if (!$user) {

@@ -37,6 +37,8 @@ $pdo->exec('
         name          TEXT NOT NULL,
         email         TEXT NOT NULL UNIQUE,
         password_hash TEXT NOT NULL,
+        bio           TEXT NOT NULL DEFAULT \'\',
+        skills        TEXT NOT NULL DEFAULT \'\',
         created_at    TEXT NOT NULL DEFAULT (datetime(\'now\'))
     );
     CREATE TABLE IF NOT EXISTS categories (
@@ -60,6 +62,23 @@ $pdo->exec('
         created_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
     );
 ');
+
+// Добавляем поля профиля в базы, созданные до появления личного кабинета.
+$profileColumns = ['bio', 'skills'];
+$userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+if (array_diff($profileColumns, $userColumns)) {
+    $pdo->exec('BEGIN IMMEDIATE');
+    try {
+        $userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        foreach (array_diff($profileColumns, $userColumns) as $column) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN $column TEXT NOT NULL DEFAULT ''");
+        }
+        $pdo->exec('COMMIT');
+    } catch (Throwable $error) {
+        $pdo->exec('ROLLBACK');
+        throw $error;
+    }
+}
 
 // Начальные категории (добавляются один раз).
 if ((int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn() === 0) {

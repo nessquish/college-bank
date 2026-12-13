@@ -16,6 +16,6 @@ if (in_array($set, ['light', 'dark'], true)) {
 }
 
 // Переход только на известные страницы сайта.
-$pages = ['index.php', 'login.php', 'register.php', 'dashboard.php'];
+$pages = ['index.php', 'login.php', 'register.php', 'dashboard.php', 'dashboard.php?edit=1', 'offers.php', 'requests.php'];
 header('Location: ' . (in_array($back, $pages, true) ? $back : 'index.php'));
 exit;
