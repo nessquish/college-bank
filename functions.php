@@ -20,6 +20,12 @@ function redirect(string $path): never
     exit;
 }
 
+function requested_offer_id(): ?int
+{
+    $id = filter_var($_GET['offer'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return $id === false ? null : $id;
+}
+
 // ---------- CSRF ----------
 function csrf_token(): string
 {
@@ -100,7 +106,7 @@ function require_guest(): void
 function offers_count(int $userId): int
 {
     global $pdo;
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM offers WHERE user_id = :id');
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM offers WHERE user_id = :id AND status <> 'deleted'");
     $stmt->execute([':id' => $userId]);
     return (int) $stmt->fetchColumn();
 }

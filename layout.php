@@ -46,14 +46,16 @@ $bgStyle = sprintf('--d1:-%.2fs;--d2:-%.2fs;--d3:-%.2fs', fmod($tm, 38), fmod($t
 <?php if ($nav === 'auth'): ?>
     <div class="acts"><?= theme_toggle() ?><a class="btn sm" href="index.php">На главную</a></div>
 <?php else: ?>
-<?php if ($user): ?>
     <nav class="links" aria-label="Основное меню">
+<?php if ($user): ?>
         <a href="index.php">Главная</a>
         <a href="dashboard.php"<?= $bodyClass === 'profile-page' ? ' aria-current="page"' : '' ?>>Личный кабинет</a>
-        <a href="offers.php"<?= $bodyClass === 'offers-page' ? ' aria-current="page"' : '' ?>>Предложения</a>
-        <a href="requests.php"<?= $bodyClass === 'requests-page' ? ' aria-current="page"' : '' ?>>Заявки</a>
-    </nav>
 <?php endif; ?>
+        <a href="offers.php"<?= $bodyClass === 'profile-page offers-page' ? ' aria-current="page"' : '' ?>>Предложения</a>
+<?php if ($user): ?>
+        <a href="requests.php"<?= str_contains($bodyClass, 'requests-page') ? ' aria-current="page"' : '' ?>>Заявки</a>
+<?php endif; ?>
+    </nav>
     <div class="acts">
         <?= theme_toggle() ?>
 <?php if ($user): ?>
@@ -91,6 +93,13 @@ function theme_toggle(): string
     $page = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: 'index.php');
     if ($page === 'dashboard.php' && ($_GET['edit'] ?? '') === '1') {
         $page .= '?edit=1';
+    }
+    if (in_array($page, ['offers.php', 'requests.php'], true)) {
+        $query = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+        $page .= $query ? '?' . $query : '';
+    }
+    if (in_array($page, ['login.php', 'register.php'], true) && ($offerId = requested_offer_id()) !== null) {
+        $page .= '?offer=' . $offerId;
     }
     $back = rawurlencode($page);
     return '<a class="ib t-to-light" href="theme.php?set=light&amp;back=' . $back . '" aria-label="Включить светлую тему" title="Светлая тема">' . icon('sun') . '</a>'

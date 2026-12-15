@@ -4,6 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 require_guest();
+$offerId = requested_offer_id();
+$offerQuery = $offerId === null ? '' : '?offer=' . $offerId;
 
 // Хеш-заглушка: пароль проверяется даже для несуществующей почты,
 // чтобы время ответа не выдавало, есть ли такой адрес в системе.
@@ -17,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf'] ?? null)) {
         $errors['form'] = 'Форма устарела. Обновите страницу и попробуйте ещё раз.';
     } else {
-        $email    = strtolower(trim((string) ($_POST['email'] ?? '')));
-        $password = (string) ($_POST['password'] ?? '');
+        $email    = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
         if ($email === '') {
             $errors['email'] = 'Введите адрес электронной почты';
@@ -38,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);          // новый id сессии после входа
                 $_SESSION['user_id'] = (int) $account['id'];
                 unset($_SESSION['csrf']);             // новый токен для новой сессии
-                redirect('dashboard.php');
+                redirect($offerId === null ? 'dashboard.php' : 'requests.php' . $offerQuery);
             }
             // Общее сообщение: не уточняем, что именно введено неверно.
             $errors['form'] = 'Неверная электронная почта или пароль';
@@ -56,8 +58,8 @@ page_header('Вход', 'auth');
 
     <section class="card form-card" aria-labelledby="t">
         <div class="tabs" role="navigation" aria-label="Вход или регистрация">
-            <a class="tab on" href="login.php" aria-current="page">Вход</a>
-            <a class="tab" href="register.php">Регистрация</a>
+            <a class="tab on" href="login.php<?= e($offerQuery) ?>" aria-current="page">Вход</a>
+            <a class="tab" href="register.php<?= e($offerQuery) ?>">Регистрация</a>
         </div>
         <div>
             <h2 class="dsp" id="t">Войди в аккаунт</h2>
@@ -69,13 +71,13 @@ page_header('Вход', 'auth');
 <?php if (isset($errors['form'])): ?>
         <p class="alert" role="alert"><?= e($errors['form']) ?></p>
 <?php endif; ?>
-        <form method="post" action="login.php" novalidate>
+        <form method="post" action="login.php<?= e($offerQuery) ?>" novalidate>
             <?= csrf_field() ?>
             <?php field('email', 'Email', 'email', 'mail', 'name@example.com', $email, $errors['email'] ?? null, 'email'); ?>
             <?php field('password', 'Пароль', 'password', 'lock', 'Ваш пароль', '', $errors['password'] ?? null, 'current-password'); ?>
             <button class="btn pr wide" type="submit">Войти <?= icon('arrow') ?></button>
         </form>
-        <p class="mu center small">Нет аккаунта? <a class="lk" href="register.php">Зарегистрироваться</a></p>
+        <p class="mu center small">Нет аккаунта? <a class="lk" href="register.php<?= e($offerQuery) ?>">Зарегистрироваться</a></p>
     </section>
 </main>
 <?php page_footer();

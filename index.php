@@ -18,11 +18,12 @@ page_header('Главная');
         <p class="hello">Вы вошли как <b><?= e($user['name']) ?></b> · роль: <?= e($role) ?></p>
         <div class="row-btn">
             <a class="btn pr" href="dashboard.php">Личный кабинет <?= icon('arrow') ?></a>
+            <a class="btn" href="offers.php">Смотреть предложения</a>
         </div>
 <?php else: ?>
         <div class="row-btn">
-            <a class="btn pr" href="register.php">Зарегистрироваться <?= icon('arrow') ?></a>
-            <a class="btn" href="login.php">Войти в аккаунт</a>
+            <a class="btn pr" href="offers.php">Смотреть предложения <?= icon('arrow') ?></a>
+            <a class="btn" href="register.php">Зарегистрироваться</a>
         </div>
 <?php endif; ?>
     </section>
